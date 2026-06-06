@@ -3,9 +3,9 @@ from typing import Literal
 
 
 class ClassificationResponse(BaseModel):
-    intent: Literal["COMPLAINT"]
+    type: Literal["COMPLAINT", "SERVICE", "QUERY", "EMERGENCY"] = "COMPLAINT"
 
-    department: Literal[
+    category: Literal[
         "SANITATION",
         "WATER",
         "ELECTRICITY",

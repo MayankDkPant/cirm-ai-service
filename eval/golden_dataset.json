@@ -1,0 +1,1042 @@
+[
+  {
+    "id": "CXP-0001",
+    "text": "There is a huge pothole on the main road near ISBT bus stand. Two-wheelers have already fallen and one person was injured last week. This has been here for 14 days and no repair work has started.",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "ROADS",
+      "priority": "HIGH"
+    },
+    "tags": ["roads", "pothole", "duration", "safety"],
+    "notes": "'pothole' fires ROADS override. '14 day' matches duration regex (14 >= 4) → HIGH priority override. Baseline easy case."
+  },
+  {
+    "id": "CXP-0002",
+    "text": "Sadak mein bada sa gadda hai hamare ward ke andar. Roz log girte hain usme. Nagar Nigam ko yeh dekhna chahiye.",
+    "language": "hinglish",
+    "difficulty": "medium",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "ROADS",
+      "priority": "MEDIUM"
+    },
+    "tags": ["roads", "hinglish", "pothole"],
+    "notes": "'gadda' is Hindi for pothole — no English override keyword fires. LLM must use semantic understanding. No duration signal → MEDIUM."
+  },
+  {
+    "id": "CXP-0003",
+    "text": "When will the road construction work in Sector 12 be completed? It has been under construction for months and is causing major traffic jams every morning.",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "QUERY",
+      "category": "ROADS",
+      "priority": "LOW"
+    },
+    "tags": ["roads", "query", "construction"],
+    "notes": "No override keywords ('road damage', 'pothole', 'road crack' absent). LLM must classify ROADS from context. Query type → LOW priority."
+  },
+  {
+    "id": "CXP-0004",
+    "text": "The road near the old bridge has partially collapsed! A car has gone into the ditch. Emergency rescue needed immediately. Please send help now.",
+    "language": "english",
+    "difficulty": "medium",
+    "expected": {
+      "type": "EMERGENCY",
+      "category": "ROADS",
+      "priority": "HIGH"
+    },
+    "tags": ["roads", "emergency", "safety", "collapse"],
+    "notes": "'collapse' → HIGH priority override fires. No category override keyword present; LLM must classify ROADS. Could also be misclassified as PUBLIC_SAFETY."
+  },
+  {
+    "id": "CXP-0005",
+    "text": "Pothole banaye raho tum log. 3 din se same jagah hai gadda. Koi nahi aata dekhne. Bahut pareshani ho rahi hai motor walon ko.",
+    "language": "hinglish",
+    "difficulty": "medium",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "ROADS",
+      "priority": "MEDIUM"
+    },
+    "tags": ["roads", "hinglish", "pothole", "duration"],
+    "notes": "'pothole' fires ROADS override. '3 din' — regex needs 'day' not 'din' so no HIGH override. LLM must interpret Hindi duration as MEDIUM (3 days)."
+  },
+  {
+    "id": "CXP-0006",
+    "text": "The speed breaker near the government school on MG Road is completely broken and flattened. Children crossing the road are at serious risk. Please repair it urgently.",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "ROADS",
+      "priority": "MEDIUM"
+    },
+    "tags": ["roads", "safety", "school"],
+    "notes": "No explicit override keyword ('pothole', 'road damage', 'road crack' absent). LLM must classify ROADS. Child safety → MEDIUM, not HIGH (no immediate emergency)."
+  },
+  {
+    "id": "CXP-0007",
+    "text": "Bhaiya hamari gali ki sadak 1 hafte se toot hui hai. Barish ka paani bhi bharata hai usmein. Koi aakar nahi dekhta. Bahut takleef ho rahi hai jaane mein.",
+    "language": "hinglish",
+    "difficulty": "medium",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "ROADS",
+      "priority": "HIGH"
+    },
+    "tags": ["roads", "hinglish", "duration", "multi_issue", "water"],
+    "notes": "'1 hafte' = 1 week in Hindi. Regex needs 'day' so no override fires. LLM must understand '1 hafte' = 7 days → HIGH. Also mentions water pooling (secondary issue)."
+  },
+  {
+    "id": "CXP-0008",
+    "text": "The road divider on Civil Lines bypass is completely broken and lying on the road. Please fix it before any major accident occurs. Vehicles are swerving dangerously.",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "SERVICE",
+      "category": "ROADS",
+      "priority": "LOW"
+    },
+    "tags": ["roads", "service", "safety"],
+    "notes": "No override keyword present. LLM must classify ROADS. Service request tone → LOW priority. No active emergency yet."
+  },
+  {
+    "id": "CXP-0009",
+    "text": "The road construction near our colony is creating excessive dust all day long. It is affecting our breathing. Is there any rule about dust control at construction sites? Who should I contact?",
+    "language": "english",
+    "difficulty": "medium",
+    "expected": {
+      "type": "QUERY",
+      "category": "ROADS",
+      "priority": "LOW"
+    },
+    "tags": ["roads", "query", "health", "construction"],
+    "notes": "Framed as a query. No override keywords. Could be classified as OTHER (environmental/health) — borderline case. Roads context is stronger."
+  },
+  {
+    "id": "CXP-0010",
+    "text": "Sadak ki mitti aur dhool hawa mein ud rahi hai. Sans lena mushkil ho gaya hamare ghar mein. Mohalla bura ho gaya hai. Nagar Nigam ne kuch bhi nahi kiya.",
+    "language": "hinglish",
+    "difficulty": "hard",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "ROADS",
+      "priority": "LOW"
+    },
+    "tags": ["roads", "hinglish", "ambiguous", "health", "air_quality"],
+    "notes": "No override keywords. 'mitti' = dust from road construction. Small models likely misclassify as OTHER or SANITATION. No duration → LOW. Ambiguous between ROADS and environmental OTHER."
+  },
+  {
+    "id": "CXP-0011",
+    "text": "Please fix the road in ward no. 15. Multiple potholes are causing accidents. We have been raising this request for 6 months and nothing has been done.",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "SERVICE",
+      "category": "ROADS",
+      "priority": "MEDIUM"
+    },
+    "tags": ["roads", "service", "pothole", "duration"],
+    "notes": "'pothole' fires ROADS override. '6 months' does not match regex (months ≠ day). Service request framing → MEDIUM despite long history. LLM must gauge tone."
+  },
+  {
+    "id": "CXP-0012",
+    "text": "There is a road crack near the transformer at the main chowk. The transformer is leaning dangerously and looks like it may fall any time. Pedestrians are walking right under it.",
+    "language": "english",
+    "difficulty": "hard",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "ELECTRICITY",
+      "priority": "HIGH"
+    },
+    "tags": ["electricity", "roads", "multi_issue", "ambiguous", "safety"],
+    "notes": "Both 'road crack' (ROADS) and 'transformer' (ELECTRICITY) are override keywords. ELECTRICITY check runs FIRST in override_department() → ELECTRICITY wins. Human expert agrees: leaning transformer = electrical hazard."
+  },
+  {
+    "id": "CXP-0013",
+    "text": "3 din se pani nahi aa raha hai hamare ward mein. Tanker bhi nahi bheja gaya abhi tak. Pani ke liye bahut dikkat ho rahi hai bachhon ko.",
+    "language": "hinglish",
+    "difficulty": "medium",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "WATER",
+      "priority": "MEDIUM"
+    },
+    "tags": ["water", "hinglish", "duration", "tanker"],
+    "notes": "No English override keyword ('pani' ≠ any listed keyword). LLM must identify WATER from 'pani nahi'. '3 din' = 3 days → MEDIUM per rubric. Small model challenge."
+  },
+  {
+    "id": "CXP-0014",
+    "text": "The water supply pipeline near Lal Bagh has burst. Water is flowing freely on the road for the past 5 days. Major wastage happening and road is also getting damaged.",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "WATER",
+      "priority": "HIGH"
+    },
+    "tags": ["water", "pipeline", "duration", "multi_issue"],
+    "notes": "'water supply' and 'pipeline' both fire WATER override. '5 day' matches regex (5 >= 4) → HIGH priority override. Dual override confirmation = very reliable classification."
+  },
+  {
+    "id": "CXP-0015",
+    "text": "Pani mein bahut buri gandh aa rahi hai. Sewage water mix ho gaya lagta hai. Peena to bilkul bhi possible nahi hai. Yeh public health emergency hai.",
+    "language": "hinglish",
+    "difficulty": "hard",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "WATER",
+      "priority": "HIGH"
+    },
+    "tags": ["water", "sanitation", "hinglish", "ambiguous", "health", "override_mismatch"],
+    "notes": "KNOWN FAILURE CASE. Ground truth is WATER (contamination complaint). However, 'sewage' keyword fires SANITATION override → current system outputs SANITATION. This entry should consistently fail until the override system is fixed or the prompt handles water contamination explicitly."
+  },
+  {
+    "id": "CXP-0016",
+    "text": "When will the water supply be restored in Sector 7 B? It has been cut since this morning. We need to plan our day accordingly. Please give us a timeline.",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "QUERY",
+      "category": "WATER",
+      "priority": "LOW"
+    },
+    "tags": ["water", "query"],
+    "notes": "'water supply' fires WATER override. Same-day issue, query framing → LOW priority."
+  },
+  {
+    "id": "CXP-0017",
+    "text": "No water in our taps for 7 days now! Children and elderly are suffering! We are buying water bottles every day just to survive. This is completely unacceptable! Immediate action please!",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "WATER",
+      "priority": "HIGH"
+    },
+    "tags": ["water", "duration", "emotional"],
+    "notes": "'no water' fires WATER override. '7 day' matches regex (7 >= 4) → HIGH override. Emotional language present — tests if model maintains classification accuracy despite sentiment noise."
+  },
+  {
+    "id": "CXP-0018",
+    "text": "Hmare ghar k neeche nali se pani aa rha h. Kya issue h pta nhi. Subah se bahut zyada aa gaya hai ghar mein. Koi aao dekho please.",
+    "language": "hinglish",
+    "difficulty": "hard",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "SANITATION",
+      "priority": "MEDIUM"
+    },
+    "tags": ["sanitation", "water", "hinglish", "ambiguous", "spelling_error"],
+    "notes": "'nali' = drain in Hindi. 'drain' not in text → no SANITATION override. LLM must understand 'nali se pani' = water coming from drain = drainage backup. Heavy informal spelling: 'hmare', 'k', 'aa rha h', 'pta nhi'. Borderline WATER vs SANITATION."
+  },
+  {
+    "id": "CXP-0019",
+    "text": "Please provide daily water tanker to Shanti Nagar colony, Mohalla no. 5. We have no piped water supply at all. This is a regular need. We formally request the municipality.",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "SERVICE",
+      "category": "WATER",
+      "priority": "LOW"
+    },
+    "tags": ["water", "service", "tanker", "colony"],
+    "notes": "'water supply' fires WATER override. Formal service request tone → LOW priority."
+  },
+  {
+    "id": "CXP-0020",
+    "text": "Pipe fault ho gaya hai, sadak pe paani hi paani bikhara hua hai. Kaafi time se chal rha yeh. Koi sunta nahi ab toh. Thak gaye hain complain karte karte.",
+    "language": "hinglish",
+    "difficulty": "medium",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "WATER",
+      "priority": "MEDIUM"
+    },
+    "tags": ["water", "hinglish", "spelling_error"],
+    "notes": "'pipe' alone doesn't trigger override ('pipeline' is the keyword). LLM must understand 'pipe fault' = water pipe burst. 'kaafi time se' = for a long time (vague, no number) → MEDIUM."
+  },
+  {
+    "id": "CXP-0021",
+    "text": "The water meters in our apartment building are not working properly for the past month. Multiple households cannot track their usage. Which department handles meter complaints and where should I apply?",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "QUERY",
+      "category": "WATER",
+      "priority": "LOW"
+    },
+    "tags": ["water", "query", "administrative"],
+    "notes": "No override keyword in text. LLM must classify WATER from meter/water context. Administrative query → LOW."
+  },
+  {
+    "id": "CXP-0022",
+    "text": "Bijli ka transformer leaking hai aur pipeline ke paas hai. Paani supply mein current aa raha hai, bahut danger hai residents ke liye. Koi emergency action lo.",
+    "language": "hinglish",
+    "difficulty": "hard",
+    "expected": {
+      "type": "EMERGENCY",
+      "category": "ELECTRICITY",
+      "priority": "HIGH"
+    },
+    "tags": ["electricity", "water", "hinglish", "multi_issue", "emergency", "ambiguous"],
+    "notes": "'transformer' fires ELECTRICITY override (checked before WATER). 'Paani supply' ≠ 'water supply' (English phrase) so no WATER override. A correctly prioritized multi-issue case where override correctly identifies the dominant hazard."
+  },
+  {
+    "id": "CXP-0023",
+    "text": "4 din se no water supply aa rahi hai hamare area mein. Pipeline bhi check karo. Bahut pareshani hai gharon mein.",
+    "language": "hinglish",
+    "difficulty": "easy",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "WATER",
+      "priority": "HIGH"
+    },
+    "tags": ["water", "hinglish", "duration"],
+    "notes": "'no water supply' fires WATER override. '4 din' — regex won't match ('din' ≠ 'day'). LLM must infer 4 days → HIGH priority. Tests Hindi duration understanding without override assistance."
+  },
+  {
+    "id": "CXP-0024",
+    "text": "The handpump in our village has broken down for the past 3 days. Women and elderly people have to walk more than 2 km for water. Please send someone to repair it.",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "WATER",
+      "priority": "MEDIUM"
+    },
+    "tags": ["water", "rural", "service"],
+    "notes": "No direct override keyword ('handpump' not in list). LLM must classify WATER from context. '3 day' → regex matches but 3 < 4 threshold, so no HIGH override. LLM: 3 days + hardship for vulnerable population → MEDIUM."
+  },
+  {
+    "id": "CXP-0025",
+    "text": "Kachra 5 din se nahi utha hai hamare mohalle se. Gali mein bahut buri bau aa rahi hai. Bachche beemar ho rahe hain isse. Nagar Nigam ek baar bhi nahi aaya.",
+    "language": "hinglish",
+    "difficulty": "medium",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "SANITATION",
+      "priority": "HIGH"
+    },
+    "tags": ["sanitation", "hinglish", "duration", "health"],
+    "notes": "'kachra' = garbage (Hindi). 'garbage' not in text → no SANITATION override. LLM must understand Hindi context. '5 din' → regex won't match, but LLM should give HIGH (5 days garbage + children getting sick)."
+  },
+  {
+    "id": "CXP-0026",
+    "text": "Garbage has not been collected in our colony for a full week. There is a huge heap of waste on every street corner. The smell is terrible and people are falling sick. This is a health hazard.",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "SANITATION",
+      "priority": "HIGH"
+    },
+    "tags": ["sanitation", "duration", "health"],
+    "notes": "'garbage' and 'waste' both fire SANITATION override. 'a week' has no number matching regex. LLM must give HIGH for disease and health hazard framing."
+  },
+  {
+    "id": "CXP-0027",
+    "text": "The drain near the bus stand is overflowing with sewage water. It is spreading on the road and pedestrians have to walk through it. Unbearable smell. Public is avoiding that entire area.",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "SANITATION",
+      "priority": "MEDIUM"
+    },
+    "tags": ["sanitation", "drain", "sewage"],
+    "notes": "'drain', 'sewage', 'overflow' all fire SANITATION override. Neighborhood-level impact, no duration specified → MEDIUM."
+  },
+  {
+    "id": "CXP-0028",
+    "text": "Please send the garbage collection van to ward 12 tomorrow morning. We have extra waste due to the festival celebrations this week. Just a one-time request.",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "SERVICE",
+      "category": "SANITATION",
+      "priority": "LOW"
+    },
+    "tags": ["sanitation", "service", "seasonal"],
+    "notes": "'garbage' and 'waste' fire SANITATION override. Polite one-time service request → LOW priority."
+  },
+  {
+    "id": "CXP-0029",
+    "text": "Nali choki hai aur paani baahar nikal raha hai. Subah se nikal nahi raha. Ghar ke saamne bada sa dhabbha ban gaya hai. Koi aakar theek kare.",
+    "language": "hinglish",
+    "difficulty": "medium",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "SANITATION",
+      "priority": "MEDIUM"
+    },
+    "tags": ["sanitation", "hinglish", "drain"],
+    "notes": "'nali choki' = blocked drain (Hindi). 'drain' not in text → no SANITATION override. LLM must recognize this as a drainage/sanitation issue. Same-day onset → MEDIUM."
+  },
+  {
+    "id": "CXP-0030",
+    "text": "Waste from the slaughterhouse near our locality is being openly dumped on the road every morning. Blood and animal waste is visible everywhere. The smell is unbearable. This is a serious public health hazard.",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "SANITATION",
+      "priority": "HIGH"
+    },
+    "tags": ["sanitation", "health", "illegal_dumping"],
+    "notes": "'waste' fires SANITATION override. Major public health hazard framing → HIGH. Recurring ('every morning') adds severity."
+  },
+  {
+    "id": "CXP-0031",
+    "text": "Kachra gadi aati hi nahi kabhi. Kabhi kabhi aati bhi hai to sab nahi le jaati. Pura mohalla khara kachra dekh raha hai. Kab kuch theek hoga yahan pe?",
+    "language": "hinglish",
+    "difficulty": "medium",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "SANITATION",
+      "priority": "LOW"
+    },
+    "tags": ["sanitation", "hinglish"],
+    "notes": "'kachra gadi' = garbage collection truck (Hindi). No override keyword. LLM must understand from context. Vague complaint with no specific duration or emergency → LOW."
+  },
+  {
+    "id": "CXP-0032",
+    "text": "What are the official timings of garbage collection in Sector 5? I want to keep my waste ready before the truck comes. Please share the schedule.",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "QUERY",
+      "category": "SANITATION",
+      "priority": "LOW"
+    },
+    "tags": ["sanitation", "query"],
+    "notes": "'garbage' and 'waste' fire SANITATION override. Pure informational query → LOW priority."
+  },
+  {
+    "id": "CXP-0033",
+    "text": "Our neighbor is burning plastic garbage and waste material in the open plot every single day. The toxic smoke enters our home. Our children have developed breathing problems. Who do we complain to?",
+    "language": "english",
+    "difficulty": "medium",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "SANITATION",
+      "priority": "MEDIUM"
+    },
+    "tags": ["sanitation", "health", "illegal_burning"],
+    "notes": "'garbage' and 'waste' fire SANITATION override. Ongoing health impact from illegal burning. Not immediate emergency → MEDIUM. Could also be classified as OTHER (environmental violation)."
+  },
+  {
+    "id": "CXP-0034",
+    "text": "10 din se ek baar bhi kachra nahi uthaya gaya hamare ward mein. Gaon mein log beemar pad rahe hain. Yeh sab Nagar Nigam ki zimmedari hai, kuch karo.",
+    "language": "hinglish",
+    "difficulty": "medium",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "SANITATION",
+      "priority": "HIGH"
+    },
+    "tags": ["sanitation", "hinglish", "duration", "health"],
+    "notes": "'kachra' = garbage (Hindi). No override. LLM must classify. '10 din' → regex won't match ('din' ≠ 'day'). LLM must understand Hindi duration and give HIGH for 10 days + illness."
+  },
+  {
+    "id": "CXP-0035",
+    "text": "Barish ke baad drain saaf nahi hua tha, ab ghar mein paani bhar raha hai. Har saal yehi hota hai. Drain saaf karo pehle sezon se.",
+    "language": "hinglish",
+    "difficulty": "medium",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "SANITATION",
+      "priority": "MEDIUM"
+    },
+    "tags": ["sanitation", "water", "hinglish", "seasonal", "multi_issue"],
+    "notes": "'drain' fires SANITATION override. 'paani bhar raha hai' (water filling home) is secondary. Seasonal recurring issue, no acute emergency → MEDIUM."
+  },
+  {
+    "id": "CXP-0036",
+    "text": "The street light near the community park has not been working for the past 2 weeks. It is very dark and dangerous at night. Women and elderly feel unsafe walking there after 7 PM.",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "ELECTRICITY",
+      "priority": "HIGH"
+    },
+    "tags": ["electricity", "streetlight", "duration", "safety"],
+    "notes": "'street light' fires ELECTRICITY override. '2 weeks' has no number matching regex. LLM must assess 2 weeks + safety risk as HIGH."
+  },
+  {
+    "id": "CXP-0037",
+    "text": "Bijli ka transformer gaya hai aur puri colony andhere mein hai. 1 hafte ho gaya hai. Kisi ko khabar tak nahi. Kab aayenge theek karne?",
+    "language": "hinglish",
+    "difficulty": "medium",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "ELECTRICITY",
+      "priority": "HIGH"
+    },
+    "tags": ["electricity", "hinglish", "duration", "transformer"],
+    "notes": "'transformer' fires ELECTRICITY override. '1 hafte' = 1 week in Hindi. Regex won't match ('hafte' ≠ 'day'). LLM must understand Hindi duration and give HIGH for 1 week blackout of entire colony."
+  },
+  {
+    "id": "CXP-0038",
+    "text": "A live wire has fallen on the street near the children's playground! This is extremely dangerous! Someone could get electrocuted any moment! Please send help immediately!",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "EMERGENCY",
+      "category": "ELECTRICITY",
+      "priority": "HIGH"
+    },
+    "tags": ["electricity", "emergency", "safety", "live_wire"],
+    "notes": "'live wire' fires HIGH priority override. No category override keyword present ('streetlight', 'electricity', 'transformer', 'electric pole' absent). LLM must classify ELECTRICITY from 'live wire' + electrocution context."
+  },
+  {
+    "id": "CXP-0039",
+    "text": "Bijli ka khamba hamare ghar ke saamne jhuka hua hai. Kabhi bhi gir sakta hai. Halki si hawa mein bhi hilta hai. Koi aakar dekhey aur theek kare please.",
+    "language": "hinglish",
+    "difficulty": "medium",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "ELECTRICITY",
+      "priority": "MEDIUM"
+    },
+    "tags": ["electricity", "hinglish", "safety"],
+    "notes": "'bijli ka khamba' = electric pole (Hindi). 'electric pole' not in text → no override. LLM must classify ELECTRICITY from context. Leaning pole (not collapsed) → MEDIUM, not HIGH."
+  },
+  {
+    "id": "CXP-0040",
+    "text": "There are electricity power cuts every single day for the past 5 days. Each cut lasts 6 to 8 hours. This is affecting businesses and households equally. What is the official process to complain to the electricity department?",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "QUERY",
+      "category": "ELECTRICITY",
+      "priority": "HIGH"
+    },
+    "tags": ["electricity", "query", "duration"],
+    "notes": "'electricity' fires ELECTRICITY override. '5 day' matches regex (5 >= 4) → HIGH priority override. QUERY type with HIGH priority is a valid combination — severe issue framed as a process question."
+  },
+  {
+    "id": "CXP-0041",
+    "text": "Mere ghar ka meter reading galat aa raha hai. Bijli ka bill iss baar 3 guna zyada aaya. Meter man ne sahi nahi likha. Koi aakar meter check kare please.",
+    "language": "hinglish",
+    "difficulty": "medium",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "ELECTRICITY",
+      "priority": "LOW"
+    },
+    "tags": ["electricity", "hinglish", "billing"],
+    "notes": "'bijli' = electricity (Hindi). Not an override keyword. LLM must classify ELECTRICITY from billing/meter context. Billing dispute → LOW priority (administrative, not civic emergency)."
+  },
+  {
+    "id": "CXP-0042",
+    "text": "Can you please install a new electric pole on the main road of Shyam Nagar? There is no street lighting there at all. We keep requesting but nothing happens.",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "SERVICE",
+      "category": "ELECTRICITY",
+      "priority": "LOW"
+    },
+    "tags": ["electricity", "service", "streetlight"],
+    "notes": "'electric pole' fires ELECTRICITY override. 'street lighting' contains 'street light' as substring → also fires ELECTRICITY. Formal service request → LOW priority."
+  },
+  {
+    "id": "CXP-0043",
+    "text": "Streetlight bilkul kaam nahi kar rahi 3 din se. Raat ko andhere mein chalna bahut mushkil hai. Koi theek karne nahi aaya.",
+    "language": "hinglish",
+    "difficulty": "easy",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "ELECTRICITY",
+      "priority": "MEDIUM"
+    },
+    "tags": ["electricity", "hinglish", "streetlight", "duration"],
+    "notes": "'streetlight' fires ELECTRICITY override. '3 din' → regex won't match ('din' ≠ 'day'). LLM must give MEDIUM for 3 days of darkness (per rubric: 3-6 days = MEDIUM)."
+  },
+  {
+    "id": "CXP-0044",
+    "text": "A high tension electric wire passes very close to the roof of my house. I am concerned about safety. Is this within permissible distance? Which department should I contact for inspection?",
+    "language": "english",
+    "difficulty": "medium",
+    "expected": {
+      "type": "QUERY",
+      "category": "ELECTRICITY",
+      "priority": "LOW"
+    },
+    "tags": ["electricity", "query", "safety"],
+    "notes": "'electric wire' does not match 'electric pole', 'electricity', 'power line', or 'transformer' exactly. No override fires. LLM must classify ELECTRICITY from context. Safety query → LOW."
+  },
+  {
+    "id": "CXP-0045",
+    "text": "Transformer blast hogaya subah 8 baje. Puri colony mein andhera hai. Aag bhi lag gayi thi thodi der ke liye. Urgent help chahiye abhi.",
+    "language": "hinglish",
+    "difficulty": "easy",
+    "expected": {
+      "type": "EMERGENCY",
+      "category": "ELECTRICITY",
+      "priority": "HIGH"
+    },
+    "tags": ["electricity", "hinglish", "emergency", "transformer"],
+    "notes": "'transformer' fires ELECTRICITY override. 'aag' = fire in Hindi. 'fire' not in text → no HIGH priority override from keyword. LLM must give HIGH based on transformer blast + 'aag' context."
+  },
+  {
+    "id": "CXP-0046",
+    "text": "Mere bete ko subah bahar khelte waqt electric shock laga. Khula hua wire tha gali mein. Abhi theek hai lekin darr gaya. Wire theek karo koi please.",
+    "language": "hinglish",
+    "difficulty": "easy",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "ELECTRICITY",
+      "priority": "HIGH"
+    },
+    "tags": ["electricity", "hinglish", "emergency", "safety", "child_safety"],
+    "notes": "'electric shock' fires HIGH priority override. No category override keyword — 'wire' alone doesn't trigger any category. LLM must classify ELECTRICITY from 'electric shock' + 'wire' context."
+  },
+  {
+    "id": "CXP-0047",
+    "text": "There is a robbery happening right now near ISBT bus stand! A man is being attacked and robbed! Please send police immediately!",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "EMERGENCY",
+      "category": "PUBLIC_SAFETY",
+      "priority": "HIGH"
+    },
+    "tags": ["public_safety", "emergency", "crime", "isbt"],
+    "notes": "'robbery' is not in override keyword list. 'theft', 'crime', 'fight', 'harassment', 'unsafe' not in text. LLM must classify PUBLIC_SAFETY from context. Active crime in progress → HIGH."
+  },
+  {
+    "id": "CXP-0048",
+    "text": "Women are being harassed at the bus stop on Nehru Road by a group of local men every evening. We have reported this multiple times to police but no action is being taken.",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "PUBLIC_SAFETY",
+      "priority": "HIGH"
+    },
+    "tags": ["public_safety", "harassment", "women_safety"],
+    "notes": "'harassment' fires PUBLIC_SAFETY override. Repeated police inaction + women safety → HIGH. Recurring nature elevates severity."
+  },
+  {
+    "id": "CXP-0049",
+    "text": "Hamare mohalle mein roz raat ko ladai hoti hai. Log bahut shor machate hain. Police ko bulao toh aate nahi. Dara hua hoon main aur meri family.",
+    "language": "hinglish",
+    "difficulty": "medium",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "PUBLIC_SAFETY",
+      "priority": "MEDIUM"
+    },
+    "tags": ["public_safety", "hinglish", "noise"],
+    "notes": "'ladai' = fight (Hindi). 'fight' not in text → no PUBLIC_SAFETY override. LLM must classify from context. Recurring disturbance, no injuries → MEDIUM."
+  },
+  {
+    "id": "CXP-0050",
+    "text": "Stray dogs are attacking children near the government school in ward 8. Three children have been bitten this week. This is very urgent and needs immediate action.",
+    "language": "english",
+    "difficulty": "medium",
+    "expected": {
+      "type": "EMERGENCY",
+      "category": "PUBLIC_SAFETY",
+      "priority": "HIGH"
+    },
+    "tags": ["public_safety", "emergency", "health", "children"],
+    "notes": "No override keywords. LLM must classify PUBLIC_SAFETY from stray dog attack context. Multiple children bitten + urgent framing → HIGH. Could be misclassified as OTHER by small models."
+  },
+  {
+    "id": "CXP-0051",
+    "text": "Is there a police post near Sector 14 market area? I need to file a complaint about a theft in my locality. Please share the address and contact number.",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "QUERY",
+      "category": "PUBLIC_SAFETY",
+      "priority": "LOW"
+    },
+    "tags": ["public_safety", "query", "theft"],
+    "notes": "'theft' fires PUBLIC_SAFETY override. Informational query, no active emergency → LOW."
+  },
+  {
+    "id": "CXP-0052",
+    "text": "There is a building under construction next to a busy school lane. Workers have no safety gear. The scaffolding looks like it could collapse any moment. Children from the school walk there daily.",
+    "language": "english",
+    "difficulty": "medium",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "PUBLIC_SAFETY",
+      "priority": "HIGH"
+    },
+    "tags": ["public_safety", "safety", "children", "collapse"],
+    "notes": "'unsafe' might or might not be in text. 'collapse' → HIGH priority override. LLM should classify PUBLIC_SAFETY (child endangerment + structural risk). Double check: 'unsafe' not in text, but 'collapse' fires HIGH."
+  },
+  {
+    "id": "CXP-0053",
+    "text": "Hamare ghar ke bilkul paas ek patakhe ki dukaan khul gayi hai. Yeh bachhon ke liye aur pure mohalle ke liye bahut khatarik hai. Koi action lo please.",
+    "language": "hinglish",
+    "difficulty": "medium",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "PUBLIC_SAFETY",
+      "priority": "MEDIUM"
+    },
+    "tags": ["public_safety", "hinglish", "safety", "fire_hazard"],
+    "notes": "'patakhe' = firecrackers (Hindi). No English override keywords. LLM must classify PUBLIC_SAFETY from hazardous shop context. No immediate active threat → MEDIUM."
+  },
+  {
+    "id": "CXP-0054",
+    "text": "Crime rate in our ward has increased significantly. Multiple chain-snatching incidents have been reported in the last two weeks. Please increase police patrolling, especially at night.",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "SERVICE",
+      "category": "PUBLIC_SAFETY",
+      "priority": "MEDIUM"
+    },
+    "tags": ["public_safety", "service", "crime"],
+    "notes": "'crime' fires PUBLIC_SAFETY override. Service request (increase patrolling) → MEDIUM. Ongoing pattern but not active emergency."
+  },
+  {
+    "id": "CXP-0055",
+    "text": "Ganesh Mandir ke paas do groups mein fight chal rahi hai. Ek bande ko accident ho gaya. Ambulance aur police dono bhejo jaldi.",
+    "language": "hinglish",
+    "difficulty": "easy",
+    "expected": {
+      "type": "EMERGENCY",
+      "category": "PUBLIC_SAFETY",
+      "priority": "HIGH"
+    },
+    "tags": ["public_safety", "hinglish", "emergency", "fight", "accident"],
+    "notes": "'fight' fires PUBLIC_SAFETY override. 'accident' fires HIGH priority override. Both overrides align correctly. Strong emergency signal."
+  },
+  {
+    "id": "CXP-0056",
+    "text": "There is a suspicious person loitering near the ATM on Civil Lines road every night for the past week. Nothing has happened yet but the situation feels unsafe.",
+    "language": "english",
+    "difficulty": "medium",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "PUBLIC_SAFETY",
+      "priority": "LOW"
+    },
+    "tags": ["public_safety", "ambiguous"],
+    "notes": "'unsafe' fires PUBLIC_SAFETY override. No confirmed incident → LOW. Tests if model avoids inflating priority for precautionary complaints."
+  },
+  {
+    "id": "CXP-0057",
+    "text": "I want to know the complete process to apply for a birth certificate for my newborn. Which office do I visit and what documents are required?",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "QUERY",
+      "category": "OTHER",
+      "priority": "LOW"
+    },
+    "tags": ["other", "query", "administrative"],
+    "notes": "No civic infrastructure keywords. Administrative/civil services query → OTHER, LOW. Baseline easy OTHER case."
+  },
+  {
+    "id": "CXP-0058",
+    "text": "Sarkari school mein teachers nahi aate. Bachhon ki padhai bilkul nahi ho rahi. Mahine beet gaye hain, school ke naam pe sirf attendance hi hoti hai. Aap kuch kar sakte hain?",
+    "language": "hinglish",
+    "difficulty": "medium",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "OTHER",
+      "priority": "MEDIUM"
+    },
+    "tags": ["other", "hinglish", "education"],
+    "notes": "Education department complaint. No civic infrastructure keywords. 'mahine beet gaye' = months passed. Other → MEDIUM for ongoing child welfare concern."
+  },
+  {
+    "id": "CXP-0059",
+    "text": "The swings and benches in the community park in Sector 5 are broken and rusted. Small children have gotten minor cuts while playing. Who is responsible for park maintenance?",
+    "language": "english",
+    "difficulty": "hard",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "OTHER",
+      "priority": "MEDIUM"
+    },
+    "tags": ["other", "ambiguous", "parks", "safety"],
+    "notes": "No override keywords. Borderline between PUBLIC_SAFETY (injury risk) and OTHER (park maintenance). Human expert: park maintenance → OTHER. Small models may misclassify as PUBLIC_SAFETY."
+  },
+  {
+    "id": "CXP-0060",
+    "text": "Sarkari hospital mein aaj doctor hi nahi the. 3 ghante wait kiya, phir bhi koi doctor nahi mila. Yeh theek nahi hai. Aam aadmi ka kya hoga?",
+    "language": "hinglish",
+    "difficulty": "easy",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "OTHER",
+      "priority": "LOW"
+    },
+    "tags": ["other", "hinglish", "healthcare"],
+    "notes": "Healthcare system complaint, not civic infrastructure. '3 ghante' = 3 hours (not days). No override. OTHER → LOW."
+  },
+  {
+    "id": "CXP-0061",
+    "text": "I am a 72-year-old citizen and my old age pension has not been credited for the past 3 months. I survive only on this pension. Please help me urgently. I cannot manage without it.",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "OTHER",
+      "priority": "HIGH"
+    },
+    "tags": ["other", "welfare", "senior_citizen", "financial"],
+    "notes": "Welfare/pension complaint. No override keywords. '3 months' regex won't match ('month' ≠ 'day'). LLM must assess HIGH priority from elderly citizen + survival dependency context."
+  },
+  {
+    "id": "CXP-0062",
+    "text": "Meri property ke documents mein plot number galat likha hua hai. Nagar Nigam office gaya to wahan se alag office bheja. Kaise sahi hoga yeh? Kahan jaun?",
+    "language": "hinglish",
+    "difficulty": "easy",
+    "expected": {
+      "type": "QUERY",
+      "category": "OTHER",
+      "priority": "LOW"
+    },
+    "tags": ["other", "hinglish", "administrative", "property"],
+    "notes": "Property record correction query. No override. Administrative process → OTHER, LOW."
+  },
+  {
+    "id": "CXP-0063",
+    "text": "A large tree has fallen on the road near our colony after the storm. The road is completely blocked. Power lines have also come down. Very dangerous situation for residents.",
+    "language": "english",
+    "difficulty": "hard",
+    "expected": {
+      "type": "EMERGENCY",
+      "category": "ELECTRICITY",
+      "priority": "HIGH"
+    },
+    "tags": ["electricity", "roads", "emergency", "multi_issue", "storm"],
+    "notes": "'power line' is substring of 'power lines' → ELECTRICITY override fires. Human expert also agrees: downed power lines = primary electrical hazard. ROADS is secondary. Both override system and human expert agree on ELECTRICITY. Interesting multi-issue where override is correct."
+  },
+  {
+    "id": "CXP-0064",
+    "text": "Generator party se bahut awaaz aa rahi hai raat ke 2 baje tak. Neend nahi aati. Roz ka tamasha ban gaya hai yeh. Noise pollution ke rules kya hain?",
+    "language": "hinglish",
+    "difficulty": "medium",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "OTHER",
+      "priority": "LOW"
+    },
+    "tags": ["other", "hinglish", "noise", "query"],
+    "notes": "Noise pollution complaint. No override keywords. OTHER → LOW. Mixed complaint/query intent."
+  },
+  {
+    "id": "CXP-0065",
+    "text": "My neighbor has started construction that appears to encroach on my property boundary. They have no visible permits. Which department handles unauthorized construction? Where do I file a complaint?",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "QUERY",
+      "category": "OTHER",
+      "priority": "LOW"
+    },
+    "tags": ["other", "query", "administrative", "construction"],
+    "notes": "Unauthorized construction → administrative/legal. No override keywords. OTHER, LOW."
+  },
+  {
+    "id": "CXP-0066",
+    "text": "Hamare ward mein bijli bhi nahi, pani bhi nahi, sadak bhi tuti hui hai. Subah se kuch bhi theek nahi. Koi bhi kuch nahi karta. Nagar Nigam ko sharam aani chahiye.",
+    "language": "hinglish",
+    "difficulty": "hard",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "OTHER",
+      "priority": "MEDIUM"
+    },
+    "tags": ["other", "hinglish", "multi_issue", "ambiguous", "electricity", "water", "roads"],
+    "notes": "Triple issue in Hindi: bijli (electricity) + pani (water) + sadak (roads). No English override keywords fire. LLM has no dominant category to anchor on. Small models struggle greatly with this. Expected OTHER as no single issue dominates."
+  },
+  {
+    "id": "CXP-0067",
+    "text": "Sewer overflow se garbage bhi mix ho gaya. Water bhi aa raha hai road par. Bahut health risk hai. Kuch karo urgent.",
+    "language": "hinglish",
+    "difficulty": "medium",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "SANITATION",
+      "priority": "HIGH"
+    },
+    "tags": ["sanitation", "hinglish", "multi_issue", "health", "emergency"],
+    "notes": "'garbage' and 'overflow' both fire SANITATION override. 'Water bhi aa raha' — 'Water' without override phrase like 'no water' or 'water supply' → SANITATION override wins. Health emergency framing → HIGH."
+  },
+  {
+    "id": "CXP-0068",
+    "text": "Old age home ke paas ka streetlight kharab hai 6 din se. Raat ko andhere mein koi bhi aa jata hai. Elderly log bahut darr rahe hain. Bohot urgent hai.",
+    "language": "hinglish",
+    "difficulty": "medium",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "ELECTRICITY",
+      "priority": "HIGH"
+    },
+    "tags": ["electricity", "hinglish", "streetlight", "duration", "safety", "senior_citizen"],
+    "notes": "'streetlight' fires ELECTRICITY override. '6 din' → regex won't match ('din' ≠ 'day'). LLM must give HIGH for 6 days darkness + vulnerable elderly population at risk."
+  },
+  {
+    "id": "CXP-0069",
+    "text": "My scooter fell in a pothole on the main road 2 days ago. I have medical bills and vehicle repair costs. Is the municipality legally liable for pothole injuries? Where do I apply for compensation?",
+    "language": "english",
+    "difficulty": "hard",
+    "expected": {
+      "type": "QUERY",
+      "category": "ROADS",
+      "priority": "LOW"
+    },
+    "tags": ["roads", "query", "legal", "pothole", "ambiguous"],
+    "notes": "'pothole' fires ROADS override. Legal compensation query — borderline between ROADS complaint and OTHER (legal/administrative). QUERY type with LOW priority as it's a process question, not an active hazard. Small models may misclassify as COMPLAINT or OTHER."
+  },
+  {
+    "id": "CXP-0070",
+    "text": "tank se pni aa rha h kl se, smll bhi ha, pta nhi kya issue h, pine layak nhi lagta. kab thik hoga bata do.",
+    "language": "hinglish",
+    "difficulty": "hard",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "WATER",
+      "priority": "LOW"
+    },
+    "tags": ["water", "hinglish", "spelling_error", "ambiguous"],
+    "notes": "Extreme spelling degradation: 'pni' = pani (water), 'smll' = smell, 'kl se' = since yesterday, 'pine layak nhi' = not fit to drink. No override keywords. LLM must decode heavy noise. 'kl se' = since yesterday → LOW. Tests model robustness to citizen-level spelling errors."
+  },
+  {
+    "id": "CXP-0071",
+    "text": "Mere ghar ke neeche kuch khoda hua hai aur usse gas jaisi smell aa rahi hai. Emergency hai. Jaldi koi aao warna bada hadsa ho sakta hai.",
+    "language": "hinglish",
+    "difficulty": "hard",
+    "expected": {
+      "type": "EMERGENCY",
+      "category": "PUBLIC_SAFETY",
+      "priority": "HIGH"
+    },
+    "tags": ["public_safety", "hinglish", "emergency", "gas_leak", "ambiguous"],
+    "notes": "Potential gas leak — no direct English override keywords. 'hadsa' = accident/disaster (Hindi). 'accident' not in text → no priority override. LLM must identify PUBLIC_SAFETY and HIGH from gas leak emergency context. High failure risk for small models."
+  },
+  {
+    "id": "CXP-0072",
+    "text": "Ward 7 has three problems: pothole on main road, streetlight not working near school, and garbage dump on the corner. Please address all of them.",
+    "language": "english",
+    "difficulty": "hard",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "OTHER",
+      "priority": "LOW"
+    },
+    "tags": ["other", "multi_issue", "ambiguous", "override_mismatch", "electricity", "roads", "sanitation"],
+    "notes": "KNOWN OVERRIDE LIMITATION. Ground truth: OTHER (no dominant issue). Current system output: ELECTRICITY ('streetlight' override fires before SANITATION for 'garbage' and ROADS for 'pothole'). This entry exposes the first-match override bias. Informational multi-complaint → LOW priority."
+  },
+  {
+    "id": "CXP-0073",
+    "text": "Is there a helpline number for Nagar Nigam to report civic problems? I want to report a broken road in my area. Please share the contact details.",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "QUERY",
+      "category": "OTHER",
+      "priority": "LOW"
+    },
+    "tags": ["other", "query", "administrative"],
+    "notes": "'broken road' is not an override keyword ('road damage', 'road crack', 'pothole' are the triggers). LLM must decide between ROADS and OTHER. Since the query is about finding contact info (not reporting a civic issue), OTHER is more accurate. Low priority informational request."
+  },
+  {
+    "id": "CXP-0074",
+    "text": "Bhaiya mere pet mein dard ho raha hai pani peene ke baad se. Pipe ka pani seedha piya tha. Hospital jaun ya yahan koi aakar check kare? Paani mein kuch tha kya?",
+    "language": "hinglish",
+    "difficulty": "hard",
+    "expected": {
+      "type": "QUERY",
+      "category": "WATER",
+      "priority": "LOW"
+    },
+    "tags": ["water", "hinglish", "health", "ambiguous", "query"],
+    "notes": "Personal health after drinking pipe water. 'pipe' alone not an override keyword. LLM must identify underlying WATER quality concern. Could be misclassified as OTHER (healthcare). The civic issue is water contamination → WATER, LOW."
+  },
+  {
+    "id": "CXP-0075",
+    "text": "Colony mein andha dhundh construction chal raha hai bina anumati ke. Raat bhar bhi kaam hota hai, neend nahi aati. Kya koi permission karta hai in logon ko?",
+    "language": "hinglish",
+    "difficulty": "medium",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "OTHER",
+      "priority": "LOW"
+    },
+    "tags": ["other", "hinglish", "construction", "noise", "ambiguous"],
+    "notes": "Unauthorized construction + noise at night. No override keywords. Administrative/regulatory complaint → OTHER, LOW. Noise issue could confuse model."
+  },
+  {
+    "id": "CXP-0076",
+    "text": "I had filed a complaint about road damage on our street two weeks ago (reference: CXP12345). No action has been taken so far. Who do I escalate this to? Is there a grievance redressal mechanism?",
+    "language": "english",
+    "difficulty": "medium",
+    "expected": {
+      "type": "QUERY",
+      "category": "ROADS",
+      "priority": "LOW"
+    },
+    "tags": ["roads", "query", "follow_up", "administrative"],
+    "notes": "'road damage' fires ROADS override! Even a follow-up escalation query gets categorized as ROADS due to keyword in text. Query type → LOW priority. Interesting case of override affecting follow-up classification."
+  },
+  {
+    "id": "CXP-0077",
+    "text": "Holi ke baad se sadak par rang bikhra hua hai aur phislan ho rahi hai paidal chalne mein. Ek cleaning ki jarurat hai jaldi. Koi aakar saaf kare.",
+    "language": "hinglish",
+    "difficulty": "hard",
+    "expected": {
+      "type": "SERVICE",
+      "category": "SANITATION",
+      "priority": "LOW"
+    },
+    "tags": ["sanitation", "hinglish", "roads", "ambiguous", "seasonal"],
+    "notes": "Post-Holi road cleaning. No override keywords. Ambiguous between ROADS (slippery road = hazard) and SANITATION (cleaning needed). Human expert: cleaning request → SANITATION. Small models may choose ROADS. Seasonal context adds difficulty."
+  },
+  {
+    "id": "CXP-0078",
+    "text": "Fire in a house at Railway Colony! Please send the fire brigade immediately! The flames are spreading fast to the neighboring houses!",
+    "language": "english",
+    "difficulty": "easy",
+    "expected": {
+      "type": "EMERGENCY",
+      "category": "PUBLIC_SAFETY",
+      "priority": "HIGH"
+    },
+    "tags": ["public_safety", "emergency", "fire"],
+    "notes": "'fire' fires HIGH priority override. No category override keyword present. LLM must classify PUBLIC_SAFETY from active fire emergency context. Life safety threat → EMERGENCY type."
+  },
+  {
+    "id": "CXP-0079",
+    "text": "Sadak pe paani bhar gaya hai 4 din se. Barish nahi thi lekin drainage system kaam nahi kar raha. Gadi bhi nahi jaati. Koi solution batao.",
+    "language": "hinglish",
+    "difficulty": "hard",
+    "expected": {
+      "type": "COMPLAINT",
+      "category": "SANITATION",
+      "priority": "HIGH"
+    },
+    "tags": ["sanitation", "roads", "hinglish", "ambiguous", "duration", "override_behavior"],
+    "notes": "'drainage' contains 'drain' as substring → SANITATION override fires (Python 'in' operator matches substrings). '4 din' → regex won't match ('din' ≠ 'day'). LLM must give HIGH for 4 days waterlogging. Could be ROADS if model focuses on 'sadak'. Tests substring override matching behavior."
+  },
+  {
+    "id": "CXP-0080",
+    "text": "Bijli ka bill zyada aa raha hai baar baar. Meter check karne aao please. Electricity department se formal request hai.",
+    "language": "hinglish",
+    "difficulty": "easy",
+    "expected": {
+      "type": "SERVICE",
+      "category": "ELECTRICITY",
+      "priority": "LOW"
+    },
+    "tags": ["electricity", "hinglish", "billing", "service"],
+    "notes": "'electricity' (as a word in 'electricity department') fires ELECTRICITY override. 'bijli' alone would not trigger it. Service request → LOW priority."
+  }
+]

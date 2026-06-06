@@ -1,42 +1,70 @@
-import requests
 import json
+import logging
+import os
 import re
+import time
+import uuid
+from typing import Optional
+
+import requests
+from pydantic import ValidationError
+
+from override_engine import default_engine
+from prompt_loader import load_prompt, render_prompt
 from validator import ClassificationResponse
 
-OLLAMA_URL = "http://localhost:11434/api/generate"
-MODEL = "llama3:8b"
+logger = logging.getLogger("cxp.classifier")
 
-SYSTEM_PROMPT = """
-You are a civic complaint classification engine.
+# ---------------------------------------------------------------------------
+# Configuration — externalised so Docker Compose can override without a rebuild
+# ---------------------------------------------------------------------------
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434/api/generate")
+MODEL = os.getenv("OLLAMA_MODEL", "llama3:8b")
+OLLAMA_TIMEOUT = int(os.getenv("OLLAMA_TIMEOUT", "10"))
 
-Respond ONLY in strict JSON format:
+# PROMPT_VERSION drives which file under prompts/ is loaded at startup.
+# Change this env var (or update its default) when deploying a new prompt.
+# The version is logged with every classification so you can filter logs
+# by prompt revision in any log aggregator.
+PROMPT_VERSION = os.getenv("PROMPT_VERSION", "civic_classifier_v2")
 
-{
-  "intent": "COMPLAINT",
-  "department": "SANITATION | WATER | ELECTRICITY | ROADS | PUBLIC_SAFETY | OTHER",
-  "priority": "LOW | MEDIUM | HIGH",
-  "confidence": 0.0-1.0
+# Load the prompt template at module import time so a missing file causes
+# an immediate startup failure rather than a silent runtime degradation.
+SYSTEM_PROMPT = load_prompt(PROMPT_VERSION)
+
+# ---------------------------------------------------------------------------
+# Error categories
+# Typed string constants kept simple so they are always JSON-serialisable.
+# ---------------------------------------------------------------------------
+class ErrorCategory:
+    OLLAMA_CONNECTION_ERROR = "OLLAMA_CONNECTION_ERROR"
+    MODEL_TIMEOUT = "MODEL_TIMEOUT"
+    JSON_PARSE_ERROR = "JSON_PARSE_ERROR"
+    VALIDATION_ERROR = "VALIDATION_ERROR"
+    PROMPT_INJECTION_ERROR = "PROMPT_INJECTION_ERROR"
+    UNKNOWN_ERROR = "UNKNOWN_ERROR"
+
+
+# Base fields for the safe fallback response.
+# request_id, classified_by, and latency_ms are injected dynamically.
+_FALLBACK_BASE = {
+    "type": "COMPLAINT",
+    "category": "OTHER",
+    "priority": "MEDIUM",
+    "confidence": 0.5,
 }
 
-Rules:
-- Choose exactly ONE department.
-- Do NOT combine values.
-- No explanation text.
-- No markdown.
-- No extra fields.
-- If unsure, choose OTHER.
-"""
 
-# ----------------------------
-# INPUT SANITIZATION
-# ----------------------------
+# ---------------------------------------------------------------------------
+# Input sanitization (business logic unchanged)
+# ---------------------------------------------------------------------------
 def sanitize_input(text: str) -> str:
     return text.strip()[:1000]
 
 
-# ----------------------------
-# CALL OLLAMA
-# ----------------------------
+# ---------------------------------------------------------------------------
+# Ollama LLM call (business logic unchanged)
+# ---------------------------------------------------------------------------
 def call_ollama(prompt: str) -> str:
     payload = {
         "model": MODEL,
@@ -45,153 +73,189 @@ def call_ollama(prompt: str) -> str:
         "options": {
             "temperature": 0,
             "top_p": 0.1,
-            "num_predict": 200
-        }
+            "num_predict": 200,
+        },
     }
-
-    response = requests.post(OLLAMA_URL, json=payload, timeout=10)
+    response = requests.post(OLLAMA_URL, json=payload, timeout=OLLAMA_TIMEOUT)
     response.raise_for_status()
-
     return response.json()["response"]
 
 
-# ----------------------------
-# EXTRACT JSON FROM LLM OUTPUT
-# ----------------------------
+# ---------------------------------------------------------------------------
+# JSON extraction (business logic unchanged)
+# ---------------------------------------------------------------------------
 def extract_json(text: str) -> dict:
     match = re.search(r'\{.*\}', text, re.DOTALL)
     if not match:
-        raise ValueError("No JSON found in response")
-
+        raise ValueError("No JSON object found in LLM response")
     return json.loads(match.group())
 
 
-# ----------------------------
-# DEPARTMENT OVERRIDE RULES
-# ----------------------------
-def override_department(text: str, predicted: str) -> str:
-    lower = text.lower()
+# ---------------------------------------------------------------------------
+# Override layer — delegates to the rule engine in override_engine.py
+# ---------------------------------------------------------------------------
+def apply_overrides(text: str, validated: ClassificationResponse) -> tuple[ClassificationResponse, list[dict]]:
+    """
+    Apply deterministic override rules to the validated LLM classification.
 
-    if any(word in lower for word in [
-        "street light", "streetlight", "power line",
-        "electricity", "transformer", "electric pole"
-    ]):
-        return "ELECTRICITY"
+    Uses ``override_engine.default_engine`` which compiles all rules once at
+    startup. Returns the (possibly mutated) response together with a list of
+    applied-override dicts for caller logging — keeping observability in the
+    classify() function where request_id is available.
 
-    if any(word in lower for word in [
-        "garbage", "waste", "drain", "sewage",
-        "overflow", "trash"
-    ]):
-        return "SANITATION"
+    Returns
+    -------
+    tuple[ClassificationResponse, list[dict]]
+        The updated response and a list of override records (may be empty).
+    """
+    decision = default_engine.evaluate(text)
+    overrides_applied: list[dict] = []
 
-    if any(word in lower for word in [
-        "water supply", "pipeline", "tap water",
-        "water leakage", "no water"
-    ]):
-        return "WATER"
+    if decision.category_override:
+        c = decision.category_override
+        if validated.category != c.target_value:
+            overrides_applied.append({
+                "field": "category",
+                "from": validated.category,
+                "to": c.target_value,
+                "rule_id": c.rule_id,
+                "matched_keyword": c.matched_keyword,
+                "rule_priority": c.rule_priority,
+                "reason": c.override_reason,
+            })
+        validated.category = c.target_value
 
-    if any(word in lower for word in [
-        "road damage", "pothole", "road crack"
-    ]):
-        return "ROADS"
+    if decision.priority_override:
+        p = decision.priority_override
+        if validated.priority != p.target_value:
+            overrides_applied.append({
+                "field": "priority",
+                "from": validated.priority,
+                "to": p.target_value,
+                "rule_id": p.rule_id,
+                "matched_keyword": p.matched_keyword,
+                "rule_priority": p.rule_priority,
+                "reason": p.override_reason,
+            })
+        validated.priority = p.target_value
 
-    if any(word in lower for word in [
-        "fight", "harassment", "theft",
-        "unsafe", "crime"
-    ]):
-        return "PUBLIC_SAFETY"
-
-    return predicted
-
-
-# ----------------------------
-# PRIORITY OVERRIDE RULES
-# ----------------------------
-def override_priority(text: str, predicted: str) -> str:
-    lower = text.lower()
-
-    # Safety escalation
-    if any(word in lower for word in [
-        "electric shock", "live wire", "fire",
-        "accident", "collapse"
-    ]):
-        return "HIGH"
-
-    # Duration-based escalation using regex
-    import re
-    match = re.search(r'(\d+)\s*day', lower)
-    if match:
-        days = int(match.group(1))
-        if days >= 4:
-            return "HIGH"
-
-    return predicted
+    return validated, overrides_applied
 
 
-
-# ----------------------------
-# APPLY ALL OVERRIDES
-# ----------------------------
-def apply_overrides(text: str, validated: ClassificationResponse) -> ClassificationResponse:
-    original_department = validated.department
-    original_priority = validated.priority
-
-    # Department override
-    validated.department = override_department(
-        text,
-        validated.department
-    )
-
-    # Priority override
-    validated.priority = override_priority(
-        text,
-        validated.priority
-    )
-
-    # Log changes (for debugging / analytics)
-    if original_department != validated.department:
-        print(f"[Override] Department changed: {original_department} → {validated.department}")
-
-    if original_priority != validated.priority:
-        print(f"[Override] Priority changed: {original_priority} → {validated.priority}")
-
-    return validated
+# ---------------------------------------------------------------------------
+# Error categorisation
+# ---------------------------------------------------------------------------
+def _categorize_error(exc: Exception) -> str:
+    if isinstance(exc, requests.exceptions.ConnectionError):
+        return ErrorCategory.OLLAMA_CONNECTION_ERROR
+    if isinstance(exc, requests.exceptions.Timeout):
+        return ErrorCategory.MODEL_TIMEOUT
+    # JSONDecodeError is a subclass of ValueError; both map to parse failure.
+    if isinstance(exc, (json.JSONDecodeError, ValueError)):
+        return ErrorCategory.JSON_PARSE_ERROR
+    if isinstance(exc, ValidationError):
+        return ErrorCategory.VALIDATION_ERROR
+    return ErrorCategory.UNKNOWN_ERROR
 
 
-# ----------------------------
-# MAIN CLASSIFICATION FUNCTION
-# ----------------------------
-def classify(text: str) -> dict:
+# ---------------------------------------------------------------------------
+# Main classification entry point
+# ---------------------------------------------------------------------------
+def classify(text: str, request_id: Optional[str] = None) -> dict:
+    """
+    Classify a civic service request.
+
+    Returns a dict containing the classification fields plus observability
+    metadata: request_id, classified_by, and latency_ms.
+    The caller (FastAPI) passes request_id so the same UUID appears in
+    both the HTTP response and the structured log entry.
+    """
+    request_id = request_id or str(uuid.uuid4())
+    total_start = time.perf_counter()
+
+    # Pipeline state — captured here so the error handler can log whatever
+    # was collected before the failure point.
+    raw_llm_output: Optional[str] = None
+    extracted_json_data: Optional[dict] = None
+    ollama_latency_ms: float = 0.0
+    parse_latency_ms: float = 0.0
+
     try:
         clean_text = sanitize_input(text)
 
-        full_prompt = SYSTEM_PROMPT + f"\nComplaint: {clean_text}"
+        full_prompt = render_prompt(SYSTEM_PROMPT, clean_text)
 
-        # 1️⃣ AI Suggestion
-        raw_output = call_ollama(full_prompt)
+        # --- LLM inference ---
+        t0 = time.perf_counter()
+        raw_llm_output = call_ollama(full_prompt)
+        ollama_latency_ms = round((time.perf_counter() - t0) * 1000, 2)
 
-        # 2️⃣ Extract JSON
-        json_data = extract_json(raw_output)
+        # --- JSON extraction ---
+        t1 = time.perf_counter()
+        extracted_json_data = extract_json(raw_llm_output)
+        parse_latency_ms = round((time.perf_counter() - t1) * 1000, 2)
 
-        # 3️⃣ Validate structure
-        validated = ClassificationResponse(**json_data)
+        # --- Pydantic validation ---
+        validated = ClassificationResponse(**extracted_json_data)
 
-        # 4️⃣ Confidence enforcement
+        # --- Confidence gate (business rule unchanged) ---
         if validated.confidence < 0.6:
-            validated.department = "OTHER"
+            validated.category = "OTHER"
 
-        # 5️⃣ Deterministic override layer
-        validated = apply_overrides(clean_text, validated)
+        # --- Deterministic override layer ---
+        validated, overrides_applied = apply_overrides(clean_text, validated)
 
-        return validated.model_dump()
+        total_latency_ms = round((time.perf_counter() - total_start) * 1000, 2)
 
-    except Exception as e:
-        print(f"[Classifier Error] {str(e)}")
+        logger.info({
+            "event": "classification_success",
+            "request_id": request_id,
+            "model": MODEL,
+            "prompt_version": PROMPT_VERSION,
+            "input_text": clean_text,
+            "raw_llm_output": raw_llm_output,
+            "extracted_json": extracted_json_data,
+            "overrides_applied": overrides_applied,
+            "classified_by": "llm",
+            "result": validated.model_dump(),
+            "latency": {
+                "total_ms": total_latency_ms,
+                "ollama_ms": ollama_latency_ms,
+                "parse_ms": parse_latency_ms,
+            },
+        })
 
-        # Safe fallback
         return {
-            "intent": "COMPLAINT",
-            "department": "OTHER",
-            "priority": "MEDIUM",
-            "confidence": 0.5
+            **validated.model_dump(),
+            "request_id": request_id,
+            "classified_by": "llm",
+            "latency_ms": total_latency_ms,
+        }
+
+    except Exception as exc:
+        error_category = _categorize_error(exc)
+        total_latency_ms = round((time.perf_counter() - total_start) * 1000, 2)
+
+        logger.error({
+            "event": "classification_error",
+            "request_id": request_id,
+            "model": MODEL,
+            "prompt_version": PROMPT_VERSION,
+            "error_type": error_category,
+            "error_message": str(exc),
+            "raw_llm_output": raw_llm_output,
+            "extracted_json": extracted_json_data,
+            "classified_by": "fallback",
+            "latency": {
+                "total_ms": total_latency_ms,
+                "ollama_ms": ollama_latency_ms,
+                "parse_ms": parse_latency_ms,
+            },
+        })
+
+        return {
+            **_FALLBACK_BASE,
+            "request_id": request_id,
+            "classified_by": "fallback",
+            "latency_ms": total_latency_ms,
         }
